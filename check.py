@@ -103,10 +103,10 @@ def main():
         same(f"{a} price rows", len(pr), aud[f"{a}: price rows"]); same(f"{a} missing days", (ds[-1] - ds[0]).days + 1 - len(ds), aud[f"{a}: missing calendar days"])
         k0 = ds.index(date.fromisoformat(START)); p = pr[k0:]; dd = ds[k0:]; x = [math.log(p[i] / p[i - 1]) for i in range(1, len(p))]; dates = dd[1:]; n = len(x)
         test = [i for i in range(n) if dates[i] >= date.fromisoformat(TEST)]; xt = [x[i] for i in test]; nt = len(xt)
-        same(f"{a} returns", n, aud[f"{a}: returns from {START}"]); same(f"{a} scored", nt, aud[f"{a}: returns scored (from {TEST})"]); same(f"{a} >10%", sum(abs(v) > math.log(1.1) for v in xt), aud[f"{a}: scored days with a move above 10%"]); same("zero days", sum(v == 0 for v in xt), aud[f"{a}: scored days with a return of exactly zero"])
+        same(f"{a} returns", n, aud[f"{a}: returns from {START}"]); same(f"{a} scored", nt, aud[f"{a}: returns scored (from {TEST})"]); same(f"{a} >10%", sum(abs(math.expm1(v)) > 0.10 for v in xt), aud[f"{a}: scored days with a price change beyond 10% up or down"]); same("zero days", sum(v == 0 for v in xt), aud[f"{a}: scored days with a return of exactly zero"])
         m = mean(xt); m2 = mean([(v - m) ** 2 for v in xt]); s = st[a]; up = sum(v > 0 for v in xt) / nt
         for key, got in (("days", nt), ("mean_pct", 100 * m), ("sd_pct", 100 * math.sqrt(sum((v - m) ** 2 for v in xt) / (nt - 1))), ("skew", mean([(v - m) ** 3 for v in xt]) / m2 ** 1.5), ("excess_kurtosis", mean([(v - m) ** 4 for v in xt]) / m2 ** 2 - 3), ("up_share", up),
-                         ("worst_pct", 100 * min(xt)), ("best_pct", 100 * max(xt)), ("acf_r_1", acf(xt, 1)), ("acf_r_2", acf(xt, 2)), ("acf_abs_1", acf([abs(v) for v in xt], 1)), ("acf_abs_5", acf([abs(v) for v in xt], 5)), ("acf_abs_20", acf([abs(v) for v in xt], 20)),
+                         ("worst_pct", 100 * math.expm1(min(xt))), ("best_pct", 100 * math.expm1(max(xt))), ("acf_r_1", acf(xt, 1)), ("acf_r_2", acf(xt, 2)), ("acf_abs_1", acf([abs(v) for v in xt], 1)), ("acf_abs_5", acf([abs(v) for v in xt], 5)), ("acf_abs_20", acf([abs(v) for v in xt], 20)),
                          ("acf_sq_1", acf([v * v for v in xt], 1)), ("ljung_box_returns_p", ljung_box(xt)), ("ljung_box_squared_p", ljung_box([v * v for v in xt]))):
             same(f"{a} stats {key}", got, s[key], 1e-8)
         eq(f"{a} worst date", s["worst_date"], dates[test[xt.index(min(xt))]].isoformat()); eq(f"{a} best date", s["best_date"], dates[test[xt.index(max(xt))]].isoformat())

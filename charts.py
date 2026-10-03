@@ -45,7 +45,7 @@ def prices(ax):
 
 
 def clustering(ax):
-    r = returns("btc")[TEST:]; sd = ewma_sd(returns("btc"))[TEST:]
+    r = np.expm1(returns("btc")[TEST:]); sd = ewma_sd(returns("btc"))[TEST:]                       # the daily price change, not the log return
     ax.vlines(r.index, 0, 100 * r.abs(), color="#5a5a58", linewidth=0.8); ax.plot(sd.index, 100 * sd, color=ORANGE, linewidth=1.8, label="exponentially weighted forecast of the day's volatility")
     ax.set_ylim(0, 22); ax.set_ylabel("% per day"); ax.legend(frameon=False, labelcolor=INK, fontsize=9, loc="upper right"); ax.set_title("Bitcoin: absolute daily return (grey) and the volatility forecast made the day before")
     m = r.abs().idxmax(); ax.annotate(f"{m:%d %b %Y}: {100 * r[m]:.0f}%", (m, 100 * abs(r[m]) if 100 * abs(r[m]) < 21 else 21), xytext=(30, -2), textcoords="offset points", color=INK, fontsize=9)

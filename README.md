@@ -27,7 +27,7 @@ Coin Metrics community data (https://github.com/coinmetrics/data), the daily ref
 ## Steps
 
 1. **Download** the two price series.
-2. **Describe the returns** from 2018: mean, spread, skew, tails, the autocorrelation of returns, absolute returns and squared returns, and Ljung-Box tests.
+2. **Describe the returns** from 2018: mean, spread, skew, tails, the autocorrelation of returns, absolute returns and squared returns, and Ljung-Box tests. Returns are log returns (the log of each day's price ratio); the worst and best days and the days beyond 10% are quoted as price changes, since the two differ most on the biggest days.
 3. **Forecast the return,** walking forward: no change (zero), the expanding mean, and an AR(1) fitted on all returns so far. Scored by squared error against zero, with a Diebold-Mariano test (Newey-West, 5 lags); and the direction (AR(1)'s, yesterday's, always up) against the hit rate chance would give.
 4. **Forecast volatility** one day ahead with the expanding mean of squared returns ("constant"), the mean over 30 days and an exponentially weighted average (RiskMetrics, weight 0.94 on the past), scored by QLIKE and by how well each ranks the next day's absolute return. **Backtest value at risk** at 95% and 99%
    (the normal quantile times the forecast volatility) with Kupiec's test of the frequency of exceptions and Christoffersen's test that they are independent.
@@ -37,8 +37,8 @@ Coin Metrics community data (https://github.com/coinmetrics/data), the daily ref
 
 ## Results
 
-- **Wild returns.** Since 2018 Bitcoin's daily return has a standard deviation of 3.42% and Ether's 4.49%, with excess kurtosis 14.7 and 11.2 (a normal distribution has 0) and skew -0.95 and -0.81. The worst day for both was 12 March 2020 (-47.1% and -56.6%); the best were 2 April 2019 (+17.0%) for Bitcoin and 3 January 2021 (+24.5%) for Ether.
-  Bitcoin moved by more than 10% on 75 of 3,065 days and Ether on 139.
+- **Wild returns.** Since 2018 Bitcoin's daily return has a standard deviation of 3.42% and Ether's 4.49%, with excess kurtosis 14.7 and 11.2 (a normal distribution has 0) and skew -0.95 and -0.81. The worst day for both was 12 March 2020 (the price fell 37.5% and 43.2%); the best were 2 April 2019 (+18.5%) for Bitcoin and 3 January 2021 (+27.7%) for Ether.
+  Bitcoin's price rose or fell by more than 10% on 62 of 3,065 days and Ether's on 128.
 - **Returns: almost no structure.** The first autocorrelation of daily returns is -0.057 for Bitcoin and -0.050 for Ether (Ljung-Box p = 0.0075 and 0.0001): a small reversal. The autocorrelation of absolute returns is 0.170 and 0.165 at one day, 0.139 and 0.130 at five and 0.071 and 0.049 at twenty: big days follow big days.
 - **No model beat "no change."** Against the forecast of zero, the expanding mean has a root-mean-square error 0.16% worse for Bitcoin (p = 0.19) and 0.40% worse for Ether (p = 0.031), and AR(1) 0.13% worse (p = 0.38) and 0.41% worse (p = 0.030): out-of-sample R squared of -0.33%, -0.26%, -0.80% and -0.81%.
 - **The direction was no better than a coin.** AR(1) called the direction right on 52.0% of days for Bitcoin (chance 51.6%, p = 0.63) and 50.6% for Ether (chance 50.7%, p = 0.96); "always up" is right on 51.7% and 50.7%. Betting on yesterday's direction was right on only 46.9% and 46.7% of days (chance 50.1% and 50.0%, p = 0.0005 and 0.0002):

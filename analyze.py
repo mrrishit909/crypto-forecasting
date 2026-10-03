@@ -7,6 +7,7 @@ Daily log returns of Bitcoin and Ether from 1 January 2016. Every forecast for a
 1 January 2018 on. Return forecasts are compared with the forecast of no change (zero) by squared error, with a Diebold-Mariano test (Newey-West, 5 lags), and by how often the direction is right against what chance would give.
 Volatility forecasts are the expanding mean of squared returns ("constant"), the mean over 30 days, and an exponentially weighted average (RiskMetrics, weight 0.94 on the past), scored by QLIKE = ln(forecast variance) + r^2 / forecast variance.
 Value at risk at 95% and 99% is the normal quantile times the forecast volatility; exceptions are counted and tested with Kupiec's test (right frequency) and Christoffersen's (independent in time).
+The worst and best days and the days beyond 10% are quoted as price changes (e^r - 1), not log returns: a log return of -47% is a price fall of 38%.
 """
 from pathlib import Path
 
@@ -57,11 +58,11 @@ def main():
         pr = pd.read_csv(HERE / "data" / f"{a}_price.csv", parse_dates=["date"]).set_index("date")["price_usd"]; p = pr[START:]; r = np.log(p / p.shift(1)).dropna(); x = r.to_numpy(); dates = r.index; n = len(x)
         test = np.flatnonzero(dates >= pd.Timestamp(TEST)); xt = x[test]; nt = len(xt)
         full = pd.date_range(pr.index.min(), pr.index.max())
-        audit += [(f"{a}: price rows", len(pr)), (f"{a}: missing calendar days", len(full) - len(pr)), (f"{a}: returns from {START}", n), (f"{a}: returns scored (from {TEST})", nt), (f"{a}: scored days with a move above 10%", int((np.abs(xt) > np.log(1.1)).sum())),
+        audit += [(f"{a}: price rows", len(pr)), (f"{a}: missing calendar days", len(full) - len(pr)), (f"{a}: returns from {START}", n), (f"{a}: returns scored (from {TEST})", nt), (f"{a}: scored days with a price change beyond 10% up or down", int((np.abs(np.expm1(xt)) > 0.10).sum())),
                   (f"{a}: scored days with a return of exactly zero", int((xt == 0).sum()))]
         up = float((xt > 0).mean()); q, pq = ljung_box(xt); q2, pq2 = ljung_box(xt ** 2)
-        st_rows.append({"asset": a, "days": nt, "mean_pct": 100 * xt.mean(), "sd_pct": 100 * xt.std(ddof=1), "skew": float(stats.skew(xt)), "excess_kurtosis": float(stats.kurtosis(xt)), "up_share": up, "worst_pct": 100 * xt.min(), "worst_date": dates[test][xt.argmin()].strftime("%Y-%m-%d"),
-                        "best_pct": 100 * xt.max(), "best_date": dates[test][xt.argmax()].strftime("%Y-%m-%d"), "acf_r_1": acf(xt, 1), "acf_r_2": acf(xt, 2), "acf_abs_1": acf(np.abs(xt), 1), "acf_abs_5": acf(np.abs(xt), 5), "acf_abs_20": acf(np.abs(xt), 20),
+        st_rows.append({"asset": a, "days": nt, "mean_pct": 100 * xt.mean(), "sd_pct": 100 * xt.std(ddof=1), "skew": float(stats.skew(xt)), "excess_kurtosis": float(stats.kurtosis(xt)), "up_share": up, "worst_pct": 100 * np.expm1(xt.min()), "worst_date": dates[test][xt.argmin()].strftime("%Y-%m-%d"),
+                        "best_pct": 100 * np.expm1(xt.max()), "best_date": dates[test][xt.argmax()].strftime("%Y-%m-%d"), "acf_r_1": acf(xt, 1), "acf_r_2": acf(xt, 2), "acf_abs_1": acf(np.abs(xt), 1), "acf_abs_5": acf(np.abs(xt), 5), "acf_abs_20": acf(np.abs(xt), 20),
                         "acf_sq_1": acf(xt ** 2, 1), "ljung_box_returns_p": pq, "ljung_box_squared_p": pq2})
 
         # return forecasts, made from the returns before each day
