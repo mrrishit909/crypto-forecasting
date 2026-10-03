@@ -1,0 +1,13 @@
+check,value
+btc: price rows,5789
+btc: missing calendar days,0
+btc: returns from 2016-01-01,3795
+btc: returns scored (from 2018-01-01),3065
+btc: scored days with a move above 10%,75
+btc: scored days with a return of exactly zero,0
+eth: price rows,3942
+eth: missing calendar days,0
+eth: returns from 2016-01-01,3795
+eth: returns scored (from 2018-01-01),3065
+eth: scored days with a move above 10%,139
+eth: scored days with a return of exactly zero,0
