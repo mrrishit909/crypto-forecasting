@@ -1,0 +1,23 @@
+{
+  "pulled": "2026-10-03",
+  "files": {
+    "btc": {
+      "url": "https://raw.githubusercontent.com/coinmetrics/data/master/csv/btc.csv",
+      "original_bytes": 2482497,
+      "original_sha256": "06495ff8e643432e6948b7b4686ce44fc106217287dabdc1b38351d9ddec46c3",
+      "kept_rows": 5789,
+      "kept_first": "2010-07-18",
+      "kept_last": "2026-05-23",
+      "kept_sha256": "5b557b897a44a65e255d38f4aadc53eb2e162f93e26a29e6159e6191ee85af9b"
+    },
+    "eth": {
+      "url": "https://raw.githubusercontent.com/coinmetrics/data/master/csv/eth.csv",
+      "original_bytes": 2121732,
+      "original_sha256": "46b18f3df967405374b1f6ee8a3d11ee1b7a5b176ac9fb4342caf6bf8648f2cc",
+      "kept_rows": 3942,
+      "kept_first": "2015-08-08",
+      "kept_last": "2026-05-23",
+      "kept_sha256": "57ffdb56216b126bb6ea8dd493ab67d7408c097ee3ded7a4fe6bfabd7bbe14d3"
+    }
+  }
+}
